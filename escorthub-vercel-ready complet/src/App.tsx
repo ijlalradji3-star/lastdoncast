@@ -31,11 +31,13 @@ export default function App() {
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/catalogue" element={<Catalogue />} />
-                <Route path="/poster" element={<PostAd />} />
+                <Route path="/poster" element={<ProtectedRoute><PostAd /></ProtectedRoute>} />
                 <Route path="/portefeuille" element={<ProtectedRoute><Wallet /></ProtectedRoute>} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/connexion" element={<Login />} />
+                <Route path="/login" element={<Login />} />
                 <Route path="/inscription" element={<Signup />} />
+                <Route path="/signup" element={<Signup />} />
                 <Route
                   path="/admin"
                   element={
