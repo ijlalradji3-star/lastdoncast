@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { LogIn, ShieldCheck } from 'lucide-react';
 import supabase from '../lib/supabase';
 import { signInWithGoogle } from '../lib/googleAuth';
@@ -10,12 +10,15 @@ export default function Login() {
   const { user, loading } = useAuth();
   const { push } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from;
+  const destination = typeof from === 'string' && ['/poster', '/portefeuille', '/admin', '/admin-finances'].includes(from) ? from : '/';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  if (!loading && user) return <Navigate to="/" replace />;
+  if (!loading && user) return <Navigate to={destination} replace />;
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -32,7 +35,7 @@ export default function Login() {
       });
       if (authError) throw authError;
       push('Connexion réussie. Bienvenue !', 'success');
-      navigate('/');
+      navigate(destination, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Connexion impossible');
     } finally {
@@ -103,10 +106,6 @@ export default function Login() {
           </Link>
         </p>
 
-        <div className="mt-5 rounded-xl border border-line bg-panel px-4 py-3 text-xs text-muted">
-          <p className="font-semibold text-body">Compte de démonstration</p>
-          <p className="mt-1">demo@escorthub.com / password123 — accès administrateur inclus.</p>
-        </div>
       </div>
     </section>
   );
