@@ -27,7 +27,8 @@ export async function getAuthUser(req) {
 
 export async function getProfileRow(user) {
   if (!user) return null;
-  const { data } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
+  const { data, error } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
+  if (error) throw error;
   return data || null;
 }
 
@@ -46,16 +47,10 @@ export async function getAdminEmails() {
 export async function isAdminUser(user) {
   if (!user) return false;
   const profile = await getProfileRow(user);
-  if (profile && profile.role === 'admin') return true;
-  const admins = await getAdminEmails();
-  return admins.includes(String(user.email || '').toLowerCase());
+  return profile?.role === 'admin';
 }
 
-/**
- * Returns the profile row for the authenticated user, creating it on first login.
- * The role is resolved from the `admin_emails` setting so a demo administrator
- * is promoted automatically without any manual database edit.
- */
+/** Returns or creates a normal profile for a verified Supabase user. */
 export async function ensureProfile(user) {
   if (!user) return null;
   const existing = await getProfileRow(user);
@@ -72,8 +67,7 @@ export async function ensureProfile(user) {
     return existing;
   }
 
-  const admins = await getAdminEmails();
-  const role = admins.includes(String(user.email || '').toLowerCase()) ? 'admin' : 'user';
+  const role = 'user';
   const baseUsername = String(user.user_metadata && user.user_metadata.username
     ? user.user_metadata.username
     : String(user.email || 'membre').split('@')[0])
