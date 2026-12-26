@@ -40,15 +40,9 @@ export default function Signup() {
       if (signUpError) throw signUpError;
 
       if (!data.session) {
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
-          password,
-        });
-        if (signInError) {
-          push('Compte créé. Connectez-vous pour continuer.', 'success');
-          navigate('/connexion');
-          return;
-        }
+        push('Confirmez votre adresse e-mail avant de vous connecter.', 'success');
+        navigate('/connexion');
+        return;
       }
       push('Compte créé — bienvenue sur EscortHub !', 'success');
       navigate('/');
